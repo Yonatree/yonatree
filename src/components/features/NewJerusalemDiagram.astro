@@ -87,14 +87,14 @@ const stones = [
 <style>
   .nj { padding-block: var(--s-8); background: radial-gradient(40rem 26rem at 30% 40%, rgb(241 199 91 / 0.12), transparent 70%), var(--c-midnight); }
   .nj__title { margin-top: var(--s-3); font-size: var(--fs-2xl); }
-  .nj__grid { display: grid; gap: var(--s-6); margin-top: var(--s-6); }
+  .nj__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); margin-top: var(--s-6); }
   @media (min-width: 1000px) { .nj__grid { grid-template-columns: 1.15fr 1fr; align-items: start; } }
   .nj__figure { margin: 0; }
   .nj__figure svg { width: 100%; height: auto; }
   .nj__gate { font-family: var(--font-serif); font-size: 13px; fill: #f7f1e3; }
   .nj__dir { font-family: var(--font-sans); font-size: 10px; letter-spacing: 3px; fill: #a9b3c4; }
   .nj__figure figcaption { margin-top: var(--s-3); font-size: var(--fs-xs); line-height: 1.6; color: var(--c-on-dark-3); }
-  .nj__facts { display: grid; gap: var(--s-4); }
+  .nj__facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
   .nj__card { --tier: var(--c-water); padding: var(--s-5); border-radius: var(--r-md); border: 1px solid color-mix(in srgb, var(--tier) 35%, transparent); background: color-mix(in srgb, var(--tier) 6%, transparent); }
   .nj__card--speculation { --tier: #f0a7af; border-style: dashed; }
   .nj__label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tier); }
@@ -103,7 +103,9 @@ const stones = [
   .nj__card dt { font-weight: 600; color: var(--c-gold-300); }
   .nj__card dd { margin: 0; color: var(--c-on-dark-2); }
   .nj__card dd span, .nj__small { color: var(--c-on-dark-3); font-size: var(--fs-xs); }
-  .nj__stones { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-3); font-size: var(--fs-sm); }
+  .nj__stones { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-3); font-size: var(--fs-sm); }
+  /* Two columns only where the longest stone names fit side by side. */
+  @media (min-width: 400px) { .nj__stones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .nj__stones li { display: flex; align-items: center; gap: var(--s-2); }
   .nj__swatch { width: 14px; height: 14px; border-radius: 3px; transform: rotate(45deg); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3); flex: none; }
   .nj__num { width: 1.4rem; font-size: var(--fs-xs); color: var(--c-on-dark-3); font-variant-numeric: tabular-nums; }

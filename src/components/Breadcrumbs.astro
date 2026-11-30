@@ -19,9 +19,9 @@ const { items } = Astro.props;
 
 <style>
   .breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0; font-size: var(--fs-xs); letter-spacing: 0.04em; }
-  .breadcrumbs li { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--fg-2); }
+  .breadcrumbs li { display: inline-flex; align-items: center; gap: var(--s-2); min-width: 0; max-width: 100%; color: var(--fg-2); }
   .breadcrumbs li + li::before { content: '/'; opacity: 0.5; }
   .breadcrumbs a { color: var(--fg-2); text-decoration: none; }
   .breadcrumbs a:hover { color: var(--accent-strong); text-decoration: underline; }
-  .breadcrumbs [aria-current] { color: var(--fg); max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .breadcrumbs [aria-current] { color: var(--fg); min-width: 0; max-width: min(32ch, 100vw - 2 * var(--gutter) - 1.25rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

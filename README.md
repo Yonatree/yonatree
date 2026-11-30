@@ -85,6 +85,11 @@ the sitemap and search.
 - **Yona Tree Study Perspective.** Fill in the *perspective* field on any article or study that advances a
   distinctive position; it appears in a discreet box on the page.
 - **Footnotes.** Write `[^1]` in the text and `[^1]: The note.` at the end. Readers can open notes inline.
+- **Tables.** Ordinary Markdown tables work. On phones (under 600px) each row is shown as a card: the first
+  column becomes the card's heading and the other columns are labelled with their column titles, so keep the
+  first column short (a name, number or verse).
+- **Apocrypha.** References such as `Wisdom 7:12` or `Sirach 24:21` link to the NRSVUE on Bible Gateway, because
+  Bible Gateway's KJV does not include those books.
 - **Scripture quotations** in blockquotes: put the reference on its own last line, separated by a blank `>` line:
 
   ```md

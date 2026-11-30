@@ -30,7 +30,7 @@ export function remarkScripture() {
         parts.push({
           type: 'link',
           url: refUrl(ref, version ?? defaultVersion),
-          title: `Read ${formatRef(ref)} (${version ?? defaultVersion}) on Bible Gateway`,
+          title: `Read ${formatRef(ref)} (${versionFor(version ?? defaultVersion, ref.testament).label}) on Bible Gateway`,
           data: { hProperties: { className: ['scripture-ref'], rel: 'noopener', target: '_blank' } },
           children: [{ type: 'text', value: label }],
         });

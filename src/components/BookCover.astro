@@ -39,7 +39,8 @@ const sizes = { sm: '180px', md: '(min-width: 900px) 340px, 60vw', lg: '(min-wid
   .book--lg { --w: 380px; }
   .book__aura {
     position: absolute;
-    inset: -14% -22%;
+    /* The glow reaches 22% past the cover, but never past the screen edge on phones (cover is 78vw, centred). */
+    inset: -14% max(-22%, -11vw);
     background: radial-gradient(closest-side, rgb(241 199 91 / 0.4), rgb(249 153 62 / 0.12) 55%, transparent 75%);
     filter: blur(8px);
     z-index: 0;

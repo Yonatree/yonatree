@@ -252,6 +252,14 @@ const isCurrent = (href: string) => path === href || path === href.replace(/\/$/
   .menu-toggle[aria-expanded='true'] .menu-toggle__open { display: none; }
   .menu-toggle[aria-expanded='true'] .menu-toggle__close { display: block; }
 
+  /* Small phones (under 360px): shrink the brand so the menu button stays on screen. */
+  @media (max-width: 359px) {
+    .site-header__inner { gap: var(--s-2); }
+    .brand { gap: 0.5rem; }
+    .brand__mark { width: 40px; height: 40px; }
+    .brand__name { font-size: clamp(0.9rem, 5.6vw, 1.2rem); letter-spacing: 0.06em; }
+    .site-header__actions { gap: 0; }
+  }
   @media (min-width: 640px) {
     .header-cta { display: inline-flex; }
   }

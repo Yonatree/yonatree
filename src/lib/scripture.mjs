@@ -41,7 +41,8 @@ export const VERSIONS = {
   CSB: { label: 'CSB', name: 'Christian Standard Bible', code: 'CSB' },
   GNT: { label: 'GNT', name: 'Good News Translation', code: 'GNT' },
   GNV: { label: 'Geneva', name: 'Geneva Bible (1599)', code: 'GNV' },
-  KJVA: { label: 'KJV Apocrypha', name: 'King James Version with Apocrypha', code: 'NRSVUE' },
+  // Bible Gateway's KJV has no Apocrypha, so Wisdom, Sirach, 2 Esdras etc. open in the NRSVUE.
+  NRSVUE: { label: 'NRSVUE', name: 'New Revised Standard Version Updated Edition', code: 'NRSVUE' },
 };
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -99,7 +100,7 @@ export function formatRef(ref) {
 }
 
 export function versionFor(label, testament) {
-  if (testament === 'ap') return VERSIONS.KJVA;
+  if (testament === 'ap') return VERSIONS.NRSVUE;
   const key = Object.keys(VERSIONS).find((k) => k === label || VERSIONS[k].label === label);
   return VERSIONS[key ?? 'KJV'];
 }

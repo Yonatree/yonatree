@@ -5,6 +5,7 @@ import { unified } from '@astrojs/markdown-remark';
 import remarkDirective from 'remark-directive';
 import { remarkTiers } from './src/lib/remark-tiers.mjs';
 import { remarkScripture } from './src/lib/remark-scripture.mjs';
+import { remarkTables } from './src/lib/remark-tables.mjs';
 
 const NOINDEX = ['/brand/', '/admin/', '/404/', '/search/', '/thank-you/'];
 
@@ -27,7 +28,7 @@ export default defineConfig({
   },
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkDirective, remarkTiers, remarkScripture],
+      remarkPlugins: [remarkDirective, remarkTiers, remarkScripture, remarkTables],
       remarkRehype: {
         footnoteLabel: 'Notes',
         footnoteLabelProperties: { className: ['footnotes__label'] },

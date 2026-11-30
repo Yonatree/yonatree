@@ -64,6 +64,8 @@
   white-space: nowrap;
 }
 .scripture-ref:hover { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+/* Phones under 360px: a long reference may wrap instead of pushing past the screen. */
+@media (max-width: 359px) { .scripture-ref { white-space: normal; } }
 abbr.version {
   font-family: var(--font-sans);
   font-style: normal;
@@ -170,13 +172,30 @@ abbr.version {
   border-bottom: 2px solid var(--accent);
 }
 .prose td:first-child { font-weight: 600; white-space: nowrap; }
-/* Phones: tighter cells, and let first columns and Scripture links wrap so tables fit the screen. */
-@media (max-width: 640px) {
-  .prose table { font-size: 0.86em; }
-  .prose th, .prose td { padding: 0.6em 0.5em; }
-  .prose th { letter-spacing: 0.06em; }
-  .prose td:first-child { white-space: normal; }
-  .prose th .scripture-ref, .prose td .scripture-ref { white-space: normal; }
+/* Phones: each row becomes a labelled card (labels come from remark-tables.mjs),
+   so no column is squeezed or cut off and nothing scrolls sideways. */
+@media (max-width: 600px) {
+  .prose table { overflow-x: visible; font-size: 1em; }
+  .prose thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .prose tbody, .prose tr, .prose td { display: block; }
+  .prose tbody { border-top: 2px solid var(--accent); }
+  .prose tr { padding-block: 0.9em; border-bottom: 1px solid var(--line); }
+  .prose td { padding: 0; border: 0; }
+  .prose td:first-child { white-space: normal; font-size: 1.06em; }
+  .prose td + td { margin-top: 0.6em; }
+  .prose td + td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.15em;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .prose td .scripture-ref { white-space: normal; }
 }
 
 /* Comparison columns (Sarah & Hagar) */
