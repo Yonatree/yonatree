@@ -139,7 +139,7 @@ const Feature = features[data.feature];
     line-height: 1.6;
   }
   .study-notice__box :global(svg) { flex: none; color: var(--c-olive); margin-top: 2px; }
-  .study-layout { display: grid; gap: var(--s-7); }
+  .study-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
   @media (min-width: 1100px) {
     .study-layout { grid-template-columns: minmax(0, 44rem) 20rem; justify-content: space-between; gap: var(--s-8); }
     .study-aside { position: sticky; top: calc(var(--header-h) + var(--s-5)); align-self: start; }

@@ -219,7 +219,7 @@ const categoryNames = data.categories.map((c) => VIDEO_CATEGORIES.find((v) => v.
   .vp-pager__link--next { justify-content: space-between; text-align: right; }
   .vp-pager__link :global(svg) { flex: none; color: var(--c-gold); }
 
-  .vp-body { display: grid; gap: var(--s-8); }
+  .vp-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
   @media (min-width: 1000px) { .vp-body { grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--s-8); } }
   .vp-section-title {
     margin-bottom: var(--s-4);
