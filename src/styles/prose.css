@@ -170,6 +170,14 @@ abbr.version {
   border-bottom: 2px solid var(--accent);
 }
 .prose td:first-child { font-weight: 600; white-space: nowrap; }
+/* Phones: tighter cells, and let first columns and Scripture links wrap so tables fit the screen. */
+@media (max-width: 640px) {
+  .prose table { font-size: 0.86em; }
+  .prose th, .prose td { padding: 0.6em 0.5em; }
+  .prose th { letter-spacing: 0.06em; }
+  .prose td:first-child { white-space: normal; }
+  .prose th .scripture-ref, .prose td .scripture-ref { white-space: normal; }
+}
 
 /* Comparison columns (Sarah & Hagar) */
 .compare { display: grid; gap: 1rem; margin-block: 2em; }
