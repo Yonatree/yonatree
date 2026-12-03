@@ -98,6 +98,20 @@ the sitemap and search.
   > — John 3:5
   ```
 
+### Scheduling an article
+
+Give an article a **future publication date** and it is scheduled. It stays out of the site completely
+(its page, the article lists, topic hubs, search, the Scripture index, RSS and the sitemap) until that date.
+
+- Every morning at 12:20 UTC (6:20 am Central) a GitHub job (`.github/workflows/scheduled-release.yml`) checks for
+  articles that are due but not live. If it finds one, it triggers a rebuild and the article appears a few minutes later.
+- Scheduled articles can be read and edited in the CMS at any time before their date.
+- To release one early, change its publication date to today and publish. To hold one back, move the date later
+  or switch on *Draft*.
+- To preview the site as it will look on a later date: `PUBLISH_AS_OF=2027-02-01 npm run build && npm run preview`.
+  `npm run dev` always shows every article, scheduled or not.
+- Link only to articles that are already live or that publish earlier, so no link is ever dead.
+
 ### Adding a video
 
 1. Download the thumbnail from `https://i.ytimg.com/vi/<VIDEO_ID>/maxresdefault.jpg`.

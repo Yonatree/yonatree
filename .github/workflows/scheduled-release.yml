@@ -1,0 +1,44 @@
+# Releases scheduled articles. An article with a future publishDate is left out of the site until
+# a build runs on or after that date (see src/lib/content.ts). Every morning this job checks for
+# articles that are due but not live, and if it finds any it pushes an empty commit to main, which
+# makes Cloudflare rebuild and publish the site.
+name: Release scheduled articles
+
+on:
+  schedule:
+    - cron: '20 12 * * *' # every day at 12:20 UTC (6:20 am Central)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild the site even if no article is due
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scheduled-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Find articles that are due but not live
+        id: due
+        run: node scripts/due-articles.mjs | tee -a "$GITHUB_OUTPUT"
+      - name: Rebuild the site
+        if: steps.due.outputs.count != '0' || inputs.force
+        env:
+          TITLES: ${{ steps.due.outputs.titles }}
+        run: |
+          if [ -n "$TITLES" ]; then MSG="Release scheduled article(s): $TITLES"; else MSG="Rebuild the site (manual run)"; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "$MSG"
+          git push

@@ -10,8 +10,14 @@ export type Review = CollectionEntry<'reviews'>;
 
 const published = <T extends { data: { draft?: boolean } }>(e: T) => import.meta.env.DEV || !e.data.draft;
 
+// Scheduled release: an article dated in the future is left out of the built site (pages, lists,
+// search, RSS, sitemap) until a build runs on or after that date. .github/workflows/scheduled-release.yml
+// rebuilds the site on the day. Set PUBLISH_AS_OF=2027-02-01 to preview a later date locally.
+const AS_OF = process.env.PUBLISH_AS_OF ? Date.parse(process.env.PUBLISH_AS_OF) : Date.now();
+const released = (e: Article) => import.meta.env.DEV || e.data.publishDate.valueOf() <= AS_OF;
+
 export async function getArticles() {
-  const all = await getCollection('articles', published);
+  const all = await getCollection('articles', (e) => published(e) && released(e));
   return all.sort(
     (a, b) =>
       b.data.publishDate.valueOf() - a.data.publishDate.valueOf() ||

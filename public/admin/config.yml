@@ -53,7 +53,7 @@ collections:
       - { label: Image focus, name: imagePosition, widget: select, default: center, options: [center, 'center 25%', 'center 35%', 'center 45%', 'center 60%', top, bottom] }
       - { label: Author, name: author, widget: string, default: Yona Tree }
       - { label: Adapted from, name: adaptedFrom, widget: string, required: false, hint: 'e.g. "Seven Lamps Before the Throne, Chapter 5"' }
-      - { label: Publication date, name: publishDate, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { label: Publication date, name: publishDate, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, hint: 'A future date schedules the article: it stays hidden from the site until that day, then appears automatically that morning.' }
       - { label: Updated date, name: updatedDate, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, required: false }
       - label: Topics
         name: categories
