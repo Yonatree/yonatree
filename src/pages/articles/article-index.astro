@@ -6,7 +6,8 @@ import { getArticles, getTopics } from '../../lib/content';
 import { formatDate, isoDate } from '../../lib/site';
 import { breadcrumbs } from '../../lib/schema';
 
-// Every released article, listed under each category it belongs to and once more from A to Z.
+// Every released article, listed under each category it belongs to and once more in one full list.
+// Lists start from A to Z; the sort control (JavaScript only) can order them by date instead.
 // Built from the articles collection, so new and scheduled articles appear here on their release day.
 const [articles, topics] = await Promise.all([getArticles(), getTopics()]);
 
@@ -38,7 +39,7 @@ const crumbs = [
   <PageHero
     eyebrow="Find an Article"
     title="Article Index"
-    lede={`All ${articles.length} articles in ${groups.length} categories. An article is listed under every category it belongs to, and once more in the A to Z list at the end.`}
+    lede={`All ${articles.length} articles in ${groups.length} categories. An article is listed under every category it belongs to, and once more in the full list at the end. Every list can be sorted by title or by date.`}
     crumbs={crumbs}
   />
 
@@ -59,7 +60,7 @@ const crumbs = [
           }
           <li>
             <a href="#a-to-z">
-              <span>All articles, A to Z</span>
+              <span>All articles, <span data-ax-order>A to Z</span></span>
               <span class="ax-n">{articles.length}</span>
             </a>
           </li>
@@ -67,14 +68,24 @@ const crumbs = [
       </nav>
 
       <div class="ax-list">
-        <form class="ax-find" role="search" hidden>
-          <label for="ax-q">Find an article by title</label>
-          <div class="ax-find__row">
-            <Icon name="search" size={18} />
-            <input class="input" id="ax-q" type="search" placeholder="Type part of a title" autocomplete="off" />
+        <div class="ax-tools" hidden>
+          <form class="ax-find" role="search">
+            <label for="ax-q">Find an article by title</label>
+            <div class="ax-find__row">
+              <Icon name="search" size={18} />
+              <input class="input" id="ax-q" type="search" placeholder="Type part of a title" autocomplete="off" />
+            </div>
+          </form>
+          <div class="ax-sort" role="radiogroup" aria-labelledby="ax-sort-label">
+            <p class="ax-sort__label" id="ax-sort-label">Sort every list by</p>
+            <div class="ax-sort__opts">
+              <label><input type="radio" name="ax-sort" value="az" checked /><span>A to Z</span></label>
+              <label><input type="radio" name="ax-sort" value="newest" /><span>Newest first</span></label>
+              <label><input type="radio" name="ax-sort" value="oldest" /><span>Oldest first</span></label>
+            </div>
           </div>
           <p class="ax-find__status" role="status" aria-live="polite"></p>
-        </form>
+        </div>
 
         {
           groups.map((g) => (
@@ -88,7 +99,12 @@ const crumbs = [
               </div>
               <ul class="ax-items" role="list">
                 {g.list.map((a) => (
-                  <li class="ax-item" data-title={`${a.data.title} ${a.data.subtitle ?? ''}`.toLowerCase()}>
+                  <li
+                    class="ax-item"
+                    data-title={`${a.data.title} ${a.data.subtitle ?? ''}`.toLowerCase()}
+                    data-sort={sortKey(a.data.title)}
+                    data-date={a.data.publishDate.toISOString()}
+                  >
                     <a href={`/articles/${a.id}/`}>
                       <span class="ax-item__title">{a.data.title}</span>
                       {a.data.subtitle && <span class="ax-item__sub">{a.data.subtitle}</span>}
@@ -103,14 +119,20 @@ const crumbs = [
 
         <section class="ax-cat" id="a-to-z" aria-labelledby="ax-a-to-z">
           <div class="ax-cat__head">
-            <h2 id="ax-a-to-z">All articles, A to Z</h2>
+            <h2 id="ax-a-to-z">All articles, <span data-ax-order>A to Z</span></h2>
             <p class="ax-cat__meta"><span>{count(articles.length)}</span></p>
           </div>
           <ul class="ax-items" role="list">
             {byTitle.map((a) => (
-              <li class="ax-item ax-item--tags" data-title={`${a.data.title} ${a.data.subtitle ?? ''}`.toLowerCase()}>
+              <li
+                class="ax-item ax-item--tags"
+                data-title={`${a.data.title} ${a.data.subtitle ?? ''}`.toLowerCase()}
+                data-sort={sortKey(a.data.title)}
+                data-date={a.data.publishDate.toISOString()}
+              >
                 <a href={`/articles/${a.id}/`}>
                   <span class="ax-item__title">{a.data.title}</span>
+                  <time datetime={isoDate(a.data.publishDate)}>{formatDate(a.data.publishDate)}</time>
                 </a>
                 <ul class="ax-tags" role="list" aria-label="Categories">
                   {a.data.categories.map((c) => (
@@ -127,15 +149,21 @@ const crumbs = [
 </BaseLayout>
 
 <script>
-  // Title filter. The form stays hidden without JavaScript, and the full index still works.
-  const form = document.querySelector<HTMLFormElement>('.ax-find');
+  // Title filter and sort control. Both stay hidden without JavaScript, and the full A to Z index still works.
+  const tools = document.querySelector<HTMLElement>('.ax-tools');
   const input = document.querySelector<HTMLInputElement>('#ax-q');
   const status = document.querySelector<HTMLElement>('.ax-find__status');
-  if (form && input && status) {
-    form.hidden = false;
-    form.addEventListener('submit', (e) => e.preventDefault());
+  if (tools && input && status) {
+    tools.hidden = false;
+    tools.querySelector('form')?.addEventListener('submit', (e) => e.preventDefault());
+
     const sections = [...document.querySelectorAll<HTMLElement>('.ax-cat')];
+    const lists = [...document.querySelectorAll<HTMLElement>('.ax-items')];
     const total = document.querySelectorAll('#a-to-z .ax-item').length;
+    let filterMsg = '';
+    let sortMsg = '';
+    const say = () => (status.textContent = [filterMsg, sortMsg].filter(Boolean).join(' '));
+
     input.addEventListener('input', () => {
       const q = input.value.trim().toLowerCase();
       for (const section of sections) {
@@ -148,8 +176,50 @@ const crumbs = [
         section.hidden = shown === 0;
       }
       const found = document.querySelectorAll('#a-to-z .ax-item:not([hidden])').length;
-      status.textContent = q ? (found ? `${found} of ${total} articles match.` : 'No article title matches. Try a shorter word.') : '';
+      filterMsg = q ? (found ? `${found} of ${total} articles match.` : 'No article title matches. Try a shorter word.') : '';
+      say();
     });
+
+    // Sorting moves the existing list items; dates are ISO strings, so they compare as text.
+    const ORDERS = { az: 'A to Z', newest: 'newest first', oldest: 'oldest first' } as const;
+    type Order = keyof typeof ORDERS;
+    const isOrder = (v: string | null): v is Order => v !== null && v in ORDERS;
+    const byTitle = (a: HTMLElement, b: HTMLElement) => (a.dataset.sort ?? '').localeCompare(b.dataset.sort ?? '', 'en');
+    const byDate = (a: HTMLElement, b: HTMLElement) => (a.dataset.date ?? '').localeCompare(b.dataset.date ?? '');
+    const compare: Record<Order, (a: HTMLElement, b: HTMLElement) => number> = {
+      az: byTitle,
+      newest: (a, b) => byDate(b, a) || byTitle(a, b),
+      oldest: (a, b) => byDate(a, b) || byTitle(a, b),
+    };
+    const sortLists = (order: Order) => {
+      for (const list of lists) {
+        const items = [...list.querySelectorAll<HTMLElement>(':scope > .ax-item')].sort(compare[order]);
+        list.append(...items);
+      }
+      for (const el of document.querySelectorAll('[data-ax-order]')) el.textContent = ORDERS[order];
+    };
+
+    const radios = [...tools.querySelectorAll<HTMLInputElement>('input[name="ax-sort"]')];
+    for (const radio of radios) {
+      radio.addEventListener('change', () => {
+        if (!radio.checked || !isOrder(radio.value)) return;
+        sortLists(radio.value);
+        sortMsg = `Lists sorted ${ORDERS[radio.value]}.`;
+        say();
+        const url = new URL(location.href);
+        if (radio.value === 'az') url.searchParams.delete('sort');
+        else url.searchParams.set('sort', radio.value);
+        history.replaceState(null, '', url);
+      });
+    }
+
+    // A link such as /articles/article-index/?sort=newest opens the page already sorted.
+    const wanted = new URL(location.href).searchParams.get('sort');
+    const preset = radios.find((r) => r.value === wanted);
+    if (preset && isOrder(wanted) && wanted !== 'az') {
+      preset.checked = true;
+      sortLists(wanted);
+    }
   }
 </script>
 
@@ -183,13 +253,37 @@ const crumbs = [
   }
 
   .ax-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); min-width: 0; }
-  .ax-find { display: grid; gap: var(--s-2); }
-  .ax-find[hidden] { display: none; }
+  .ax-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-4) var(--s-6); }
+  .ax-tools[hidden] { display: none; }
+  .ax-find { display: grid; gap: var(--s-2); flex: 1 1 16rem; max-width: 30rem; min-width: 0; }
   .ax-find label { font-size: var(--fs-sm); font-weight: 600; }
   .ax-find__row { position: relative; max-width: 30rem; }
   .ax-find__row :global(svg) { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--fg-2); pointer-events: none; }
   .ax-find__row .input { width: 100%; padding-left: 2.6rem; }
-  .ax-find__status { min-height: 1.4em; font-size: var(--fs-sm); color: var(--fg-2); }
+  .ax-find__status { flex-basis: 100%; min-height: 1.4em; margin: 0; font-size: var(--fs-sm); color: var(--fg-2); }
+
+  .ax-sort { display: grid; gap: var(--s-2); min-width: 0; }
+  .ax-sort__label { margin: 0; font-size: var(--fs-sm); font-weight: 600; }
+  .ax-sort__opts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .ax-sort label { position: relative; display: inline-flex; }
+  .ax-sort input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .ax-sort label span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0.4rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--fg) 28%, transparent);
+    border-radius: 999px;
+    background: var(--c-white);
+    color: var(--fg);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+  }
+  .ax-sort label:hover span { border-color: var(--accent); }
+  .ax-sort input:checked + span { background: var(--c-bronze); border-color: var(--c-bronze); color: var(--c-white); }
+  .ax-sort input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
 
   .ax-cat { scroll-margin-top: calc(var(--header-h) + 1rem); }
   .ax-cat[hidden] { display: none; }
