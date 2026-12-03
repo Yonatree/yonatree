@@ -21,3 +21,6 @@ Media/
 .claude/
 .wrangler/
 .dev.vars
+
+# Research notes and the writing style guide stay local (drawn from the unpublished manuscript).
+research/

@@ -67,6 +67,7 @@ export const FOOTER_EXPLORE = [
   { label: 'Videos', href: '/videos/' },
   { label: 'Studies', href: '/studies/' },
   { label: 'Reviews', href: '/reviews/' },
+  { label: 'Article Index', href: '/articles/article-index/' },
   { label: 'Scripture Index', href: '/articles/scripture-index/' },
   { label: 'Search', href: '/search/' },
 ];

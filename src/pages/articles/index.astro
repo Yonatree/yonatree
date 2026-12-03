@@ -52,7 +52,9 @@ const crumbs = [{ name: 'Home', href: '/' }, { name: 'Articles', href: '/article
       <h2 id="featured-title" class="list-label">Featured article</h2>
       <ArticleCard article={featured} variant="feature" headingLevel="h3" eager />
 
-      <SectionHeading title="Latest Articles" class="latest-head" eyebrow={`${articles.length} articles`} />
+      <SectionHeading title="Latest Articles" class="latest-head" eyebrow={`${articles.length} articles`}>
+        <a slot="actions" class="btn btn--outline" href="/articles/article-index/">Article Index <Icon name="arrow-right" size={18} /></a>
+      </SectionHeading>
       <div class="grid grid--3">
         {rest.map((a) => <ArticleCard article={a} />)}
       </div>
@@ -94,6 +96,7 @@ const crumbs = [{ name: 'Home', href: '/' }, { name: 'Articles', href: '/article
           {topBooks.map((b) => <li><a class="tag" href={`/articles/scripture-index/#${slugifyBook(b.name)}`}>{b.name}</a></li>)}
         </ul>
         <a class="btn btn--bronze" href="/articles/scripture-index/">Open the Scripture Index <Icon name="arrow-right" size={18} /></a>
+        <a class="btn btn--outline" href="/articles/article-index/">Every article by category <Icon name="arrow-right" size={18} /></a>
       </div>
     </div>
   </section>

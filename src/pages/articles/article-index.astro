@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { getArticles, getTopics } from '../../lib/content';
+import { formatDate, isoDate } from '../../lib/site';
+import { breadcrumbs } from '../../lib/schema';
+
+// Every released article, listed under each category it belongs to and once more from A to Z.
+// Built from the articles collection, so new and scheduled articles appear here on their release day.
+const [articles, topics] = await Promise.all([getArticles(), getTopics()]);
+
+const sortKey = (title: string) =>
+  title
+    .replace(/^[^\p{L}\p{N}]+/u, '')
+    .replace(/^(the|a|an)\s+/i, '')
+    .toLowerCase();
+const byTitle = [...articles].sort((a, b) => sortKey(a.data.title).localeCompare(sortKey(b.data.title)));
+const topicTitle = new Map(topics.map((t) => [t.id, t.data.title]));
+const groups = topics
+  .map((t) => ({ t, list: byTitle.filter((a) => a.data.categories.some((c) => c.id === t.id)) }))
+  .filter((g) => g.list.length > 0);
+const count = (n: number) => `${n} ${n === 1 ? 'article' : 'articles'}`;
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Articles', href: '/articles/' },
+  { name: 'Article Index', href: '/articles/article-index/' },
+];
+---
+
+<BaseLayout
+  title="Article Index — Every Yona Tree Article by Category"
+  description="An index of every Yona Tree article, grouped by category and listed from A to Z, so you can find any study quickly."
+  searchType="Page"
+  jsonLd={[breadcrumbs(crumbs)]}
+>
+  <PageHero
+    eyebrow="Find an Article"
+    title="Article Index"
+    lede={`All ${articles.length} articles in ${groups.length} categories. An article is listed under every category it belongs to, and once more in the A to Z list at the end.`}
+    crumbs={crumbs}
+  />
+
+  <section class="section surface-parchment">
+    <div class="container ax">
+      <nav class="ax-nav" aria-label="Categories">
+        <p class="ax-nav__title">Categories</p>
+        <ul role="list">
+          {
+            groups.map((g) => (
+              <li>
+                <a href={`#cat-${g.t.id}`}>
+                  <span>{g.t.data.title}</span>
+                  <span class="ax-n">{g.list.length}</span>
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href="#a-to-z">
+              <span>All articles, A to Z</span>
+              <span class="ax-n">{articles.length}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="ax-list">
+        <form class="ax-find" role="search" hidden>
+          <label for="ax-q">Find an article by title</label>
+          <div class="ax-find__row">
+            <Icon name="search" size={18} />
+            <input class="input" id="ax-q" type="search" placeholder="Type part of a title" autocomplete="off" />
+          </div>
+          <p class="ax-find__status" role="status" aria-live="polite"></p>
+        </form>
+
+        {
+          groups.map((g) => (
+            <section class="ax-cat" id={`cat-${g.t.id}`} aria-labelledby={`ax-${g.t.id}`}>
+              <div class="ax-cat__head">
+                <h2 id={`ax-${g.t.id}`}>{g.t.data.title}</h2>
+                <p class="ax-cat__meta">
+                  <span>{count(g.list.length)}</span>
+                  <a href={`/topics/${g.t.id}/`}>Topic page <Icon name="arrow-right" size={14} /></a>
+                </p>
+              </div>
+              <ul class="ax-items" role="list">
+                {g.list.map((a) => (
+                  <li class="ax-item" data-title={`${a.data.title} ${a.data.subtitle ?? ''}`.toLowerCase()}>
+                    <a href={`/articles/${a.id}/`}>
+                      <span class="ax-item__title">{a.data.title}</span>
+                      {a.data.subtitle && <span class="ax-item__sub">{a.data.subtitle}</span>}
+                    </a>
+                    <time datetime={isoDate(a.data.publishDate)}>{formatDate(a.data.publishDate)}</time>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+
+        <section class="ax-cat" id="a-to-z" aria-labelledby="ax-a-to-z">
+          <div class="ax-cat__head">
+            <h2 id="ax-a-to-z">All articles, A to Z</h2>
+            <p class="ax-cat__meta"><span>{count(articles.length)}</span></p>
+          </div>
+          <ul class="ax-items" role="list">
+            {byTitle.map((a) => (
+              <li class="ax-item ax-item--tags" data-title={`${a.data.title} ${a.data.subtitle ?? ''}`.toLowerCase()}>
+                <a href={`/articles/${a.id}/`}>
+                  <span class="ax-item__title">{a.data.title}</span>
+                </a>
+                <ul class="ax-tags" role="list" aria-label="Categories">
+                  {a.data.categories.map((c) => (
+                    <li><a href={`#cat-${c.id}`}>{topicTitle.get(c.id) ?? c.id}</a></li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Title filter. The form stays hidden without JavaScript, and the full index still works.
+  const form = document.querySelector<HTMLFormElement>('.ax-find');
+  const input = document.querySelector<HTMLInputElement>('#ax-q');
+  const status = document.querySelector<HTMLElement>('.ax-find__status');
+  if (form && input && status) {
+    form.hidden = false;
+    form.addEventListener('submit', (e) => e.preventDefault());
+    const sections = [...document.querySelectorAll<HTMLElement>('.ax-cat')];
+    const total = document.querySelectorAll('#a-to-z .ax-item').length;
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      for (const section of sections) {
+        let shown = 0;
+        for (const item of section.querySelectorAll<HTMLElement>('.ax-item')) {
+          const match = !q || (item.dataset.title ?? '').includes(q);
+          item.hidden = !match;
+          if (match) shown += 1;
+        }
+        section.hidden = shown === 0;
+      }
+      const found = document.querySelectorAll('#a-to-z .ax-item:not([hidden])').length;
+      status.textContent = q ? (found ? `${found} of ${total} articles match.` : 'No article title matches. Try a shorter word.') : '';
+    });
+  }
+</script>
+
+<style>
+  .ax { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
+  .ax-nav { display: grid; gap: var(--s-3); align-content: start; }
+  .ax-nav__title { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+  .ax-nav ul { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; }
+  .ax-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--c-white);
+    color: var(--fg);
+    font-size: var(--fs-sm);
+    text-decoration: none;
+  }
+  .ax-nav a:hover { border-color: var(--accent); }
+  .ax-n { font-size: var(--fs-xs); color: var(--fg-2); font-variant-numeric: tabular-nums; }
+
+  @media (min-width: 1000px) {
+    .ax { grid-template-columns: 16rem minmax(0, 1fr); gap: var(--s-8); }
+    .ax-nav { position: sticky; top: calc(var(--header-h) + var(--s-5)); align-self: start; max-height: calc(100vh - var(--header-h) - 2rem); overflow-y: auto; }
+    .ax-nav ul { display: grid; gap: 0; }
+    .ax-nav a { display: flex; justify-content: space-between; min-height: 40px; padding: 0.35rem 0.25rem; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
+    .ax-nav a:hover span:first-child { text-decoration: underline; }
+  }
+
+  .ax-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); min-width: 0; }
+  .ax-find { display: grid; gap: var(--s-2); }
+  .ax-find[hidden] { display: none; }
+  .ax-find label { font-size: var(--fs-sm); font-weight: 600; }
+  .ax-find__row { position: relative; max-width: 30rem; }
+  .ax-find__row :global(svg) { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--fg-2); pointer-events: none; }
+  .ax-find__row .input { width: 100%; padding-left: 2.6rem; }
+  .ax-find__status { min-height: 1.4em; font-size: var(--fs-sm); color: var(--fg-2); }
+
+  .ax-cat { scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .ax-cat[hidden] { display: none; }
+  .ax-cat__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2) var(--s-4); padding-bottom: var(--s-3); border-bottom: 2px solid var(--c-bronze); }
+  .ax-cat__head h2 { font-size: var(--fs-xl); }
+  .ax-cat__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); font-size: var(--fs-sm); color: var(--fg-2); }
+  .ax-cat__meta a { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; color: var(--c-bronze); font-weight: 600; }
+
+  .ax-items { margin: 0; }
+  .ax-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-1) var(--s-5); padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
+  .ax-item[hidden] { display: none; }
+  .ax-item > a { display: grid; gap: 2px; min-height: 44px; align-content: center; color: var(--fg); text-decoration: none; }
+  .ax-item__title { font-family: var(--font-serif); font-size: 1.1rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .ax-item > a:hover .ax-item__title { text-decoration: underline; }
+  .ax-item__sub { font-family: var(--font-serif); font-size: var(--fs-sm); color: var(--fg-2); line-height: 1.5; }
+  .ax-item time { font-size: var(--fs-xs); color: var(--fg-2); white-space: nowrap; }
+  @media (min-width: 700px) {
+    .ax-item { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .ax-item--tags { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  }
+  .ax-tags { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin: 0; }
+  .ax-tags a { display: inline-block; padding-block: 4px; font-size: var(--fs-xs); color: var(--c-bronze); }
+  @media (min-width: 700px) { .ax-tags { justify-content: flex-end; } }
+</style>
